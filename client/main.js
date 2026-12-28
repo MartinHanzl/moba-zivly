@@ -56,7 +56,7 @@ const mySlot = () => room?.slots.find(s => s?.pid === pid), myIdx = () => room.s
 
 // ───────── úvod a lobby
 const act = {
-  create: () => send({ t: 'create' }), join: d => send({ t: 'join', id: +d.id }), leave: () => { room = null; focusHero = null; send({ t: 'leave' }); screen(); },
+  create: () => { autoFull(); send({ t: 'create' }); }, join: d => { autoFull(); send({ t: 'join', id: +d.id }); }, leave: () => { room = null; focusHero = null; send({ t: 'leave' }); screen(); },
   connect: () => { const a = $('#adr').value.trim(); if (!a) return toast('Napiš adresu, kterou ti poslal hostitel.'); store.set('z-adr', a); toast('Připojuju se…'); connect(/:\d+$|^\w+:\/\//.test(a) ? a : `${a}:7777`); }, home: () => back(),
   slot: d => send({ t: 'slot', i: +d.i }), hero: d => { focusHero = d.h; const me = mySlot(); if (me && !me.ready) send({ t: 'hero', h: d.h }); screen(); }, ready: () => send({ t: 'ready', v: !mySlot().ready }), begin: () => send({ t: 'begin' }),
   solo: () => { send({ t: 'ready', v: true }); send({ t: 'begin' }); }, closeEnd: () => { ended = null; hud.hidden = true; screen(); }, resume: () => { $('.panel')?.remove(); }, quit: () => { $('.panel')?.remove(); quitGame(); room = null; send({ t: 'leave' }); screen(); },
@@ -66,19 +66,21 @@ const act = {
 document.addEventListener('click', e => { unlock(); const b = e.target.closest('[data-a]'); if (b && !b.disabled) { if (!G) play('ui'); act[b.dataset.a](b.dataset); b.blur(); } });
 ui.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.id === 'cf') { const i = f.elements[0], v = i.value.trim(); if (v) send({ t: 'chat', text: v }); i.value = ''; } else act.connect(); });
 ui.addEventListener('input', e => { if (e.target.id === 'nm') { name = e.target.value.trim(); store.set('z-name', name); send({ t: 'name', name: name || 'Hráč' }); } });
-ui.addEventListener('change', e => { if (e.target.id === 'bots') send({ t: 'opts', bots: e.target.checked }); if (e.target.id === 'mode') send({ t: 'opts', mode: e.target.value }); if (e.target.id === 'diff') send({ t: 'opts', diff: e.target.value }); });
+ui.addEventListener('change', e => { if (e.target.id === 'bots') send({ t: 'opts', bots: e.target.checked }); if (e.target.id === 'afs') store.set('z-autofull', e.target.checked ? 1 : 0); if (e.target.id === 'mode') send({ t: 'opts', mode: e.target.value }); if (e.target.id === 'diff') send({ t: 'opts', diff: e.target.value }); });
 const ic = (h, i, ult) => `<span class="ic${ult ? ' ult' : ''}" style="--c:${HEROES[h].color}">${ICON[h][i]}</span>`;
 function screen() {
   if (G || ended) return; hud.hidden = true; const act0 = document.activeElement, keep = act0?.id && ui.contains(act0) ? { id: act0.id, v: act0.value, s: act0.selectionStart } : null, msg = $('#msg')?.value;
   ui.innerHTML = room ? lobby() : menu(); const l = $('.log', ui); if (l) l.scrollTop = 1e6; if (msg && $('#msg')) $('#msg').value = msg;
   if (keep) { const n = document.getElementById(keep.id); if (n) { if (n.type !== 'checkbox' && n.tagName === 'INPUT') { n.value = keep.v; n.focus(); try { n.setSelectionRange(keep.s, keep.s); } catch {} } else n.focus(); } }
 }
+// Prohlížeč celou obrazovku povolí jen přímo při kliknutí, proto se volá z tlačítek a ne až po odpovědi serveru.
+function autoFull() { if (store.get('z-autofull', '1') === '1' && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); }
 function menu() {
   const away = server !== location.host;
   return `<main class="menu"><h1>Živly</h1><p>Hrdinové z českých pověstí, čtyři živly a noc, ve které není vidět. Vyhrává, kdo soupeři zboří všechny věže, nebo jich po vypršení času má víc.</p>
   <section><label for="nm">Tvoje jméno<input id="nm" maxlength="18" value="${esc(name)}" placeholder="Hráč" autocomplete="off" spellcheck="false"></label></section>
   <section><h2>Hry${away ? ` na ${esc(server)}` : ''}</h2><div class="games">${rooms.map(r => `<button data-a="join" data-id="${r.id}" ${r.phase !== 'lobby' || r.n >= r.max ? 'disabled' : ''}><span>${esc(r.name)}</span><span>${r.phase === 'lobby' ? `${MODES[r.mode].name}, ${r.n} z ${r.max} hráčů` : 'právě se hraje'}</span></button>`).join('') || '<p class="empty">Zatím tu žádná není. Založ ji a kamarádi se přidají.</p>'}</div>
-  <div class="row"><button class="main" data-a="create">Založit hru</button>${away ? '<button data-a="home">Zpět na můj počítač</button>' : ''}</div></section>
+  <div class="row"><button class="main" data-a="create">Založit hru</button>${away ? '<button data-a="home">Zpět na můj počítač</button>' : ''}</div><label class="chk"><input type="checkbox" id="afs" ${store.get('z-autofull', '1') === '1' ? 'checked' : ''}>Po založení nebo připojení přepnout na celou obrazovku</label></section>
   <section><h2>Připojit se ke kamarádovi</h2><form class="row"><input id="adr" placeholder="192.168.0.12:7777" value="${esc(store.get('z-adr', ''))}" aria-label="Adresa hostitele" autocomplete="off" spellcheck="false"><button>Připojit se</button></form>
   ${addrs.length ? `<p class="empty">Ostatní se k tobě ve stejné síti připojí na <span class="addr">${esc(addrs[0])}</span>. Stačí jim i prohlížeč.</p>` : ''}</section></main>`;
 }

@@ -89,3 +89,4 @@ table caption{text-align:left;font:600 1.6rem "Grenze Gotisch",serif;color:var(-
 .combos{grid-column:1/-1;font-size:.92rem;color:var(--dim);line-height:1.35;margin-top:6px}.combos>b{color:var(--birch)}.combos>div{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 16px;margin-top:3px}.combos i{display:inline-block;width:9px;height:9px;transform:rotate(45deg);background:var(--c);margin-right:5px}.tip .combos>div{grid-template-columns:1fr}
 td em{display:inline-block;font-style:normal;font-size:.82rem;font-weight:700;background:var(--moss);padding:0 7px;border-radius:3px;margin:2px 0 0 6px}td em.mvp{background:var(--dawn);color:#2a1c05}
 .help .gold{color:#ffc83d}
+.menu .chk{display:flex;align-items:center;gap:8px;margin-top:12px}
