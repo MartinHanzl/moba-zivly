@@ -39,8 +39,14 @@ function hover(t) {
 }
 // Firefox při zamčené myši vrací u každé události, i u té naší, souřadnice z okamžiku zamčení. Proto je přepisujeme.
 const at = e => Object.defineProperties(e, { clientX: { value: x }, clientY: { value: y } });
+// Druhé tlačítko stisknuté při drženém prvním hlásí prohlížeč jen jako pointermove, takže by se klik ztratil. Uděláme z něj stisk.
+const BIT = [1, 4, 2];
+function chord(e) {
+  if (e.type !== 'pointermove' || !(e.button >= 0 && e.button < 3) || !active()) return; const X = locked ? x : e.clientX, Y = locked ? y : e.clientY; if ((held || document.elementFromPoint(X, Y)) !== el) return;
+  el.dispatchEvent(Object.defineProperties(new PointerEvent(e.buttons & BIT[e.button] ? 'pointerdown' : 'pointerup', { bubbles: true, cancelable: true, view: window, clientX: X, clientY: Y, button: e.button, buttons: e.buttons, ctrlKey: e.ctrlKey, pointerId: e.pointerId, pointerType: 'mouse', isPrimary: true }), { clientX: { value: X }, clientY: { value: Y } }));
+}
 function relay(e) {
-  if (!e.isTrusted) return;
+  if (!e.isTrusted) return; chord(e);
   if (!locked) { if (e.type === 'pointermove' || e.type === 'pointerdown') { x = e.clientX; y = e.clientY; } if (e.type === 'pointerdown') lock(false); return; }
   // Pohyb čteme jen z mousemove: Firefox při zamčené myši vrací ukazatel do středu okna a v pointermove je ten návrat vidět jako pohyb zpět.
   // pointerdown se nesmí rušit (preventDefault), jinak by prohlížeč při drženém tlačítku mousemove neposílal.

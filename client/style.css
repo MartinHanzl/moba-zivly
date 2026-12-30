@@ -32,6 +32,7 @@ h1,h2,.gt{font-family:"Grenze Gotisch",serif;font-weight:600;line-height:1}
 .pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 14px;align-content:start}.pick h2{font-size:1.65rem;color:var(--c);grid-row:1}
 .card{padding:0;background:var(--pine);border-radius:4px;overflow:hidden;position:relative;height:clamp(92px,17vh,176px);text-align:left;outline-offset:0}
 .card img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}.card span{position:absolute;inset:auto 0 0;padding:16px 8px 4px;background:linear-gradient(transparent,rgba(9,20,17,.92));font-weight:800;line-height:1.1}
+.card .reach{position:absolute;left:6px;top:6px;padding:.1em .5em;border-radius:3px;background:rgba(9,20,17,.85);font-style:normal;font-size:.85rem;font-weight:700}
 .card.sel{outline:3px solid var(--c)}.card:disabled{opacity:1}.card:disabled img{filter:grayscale(1) brightness(.45)}.card:disabled span{color:var(--dim)}
 .info{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px 14px;margin-top:8px;align-content:start}.info header{grid-column:1/-1;display:flex;gap:12px;align-items:baseline}.info header h2{font-size:2rem}.info header p{color:var(--dim)}
 .abi{display:grid;grid-template-columns:44px 1fr;gap:3px 10px;align-content:start;font-size:.95rem;line-height:1.25}.abi b{align-self:center;line-height:1.1}.abi b small{display:block;color:var(--dim);font-weight:500;font-size:.88rem}.abi p{grid-column:1/-1;color:#d3d9c8}

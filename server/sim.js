@@ -9,6 +9,7 @@ const ELS = Object.keys(ELEMENTS);
 const arr = (v, i) => (Array.isArray(v) ? v[i] : v);
 export const WAVE_EVERY = 25;
 
+const CHASE = 7; // o kolik dál než k původnímu místu cíle hrdina pronásleduje, pak se zastaví
 export class Game {
   constructor(players, { mode = 'full' } = {}) {
     this.mode = MODES[mode]; const W = this.mode;
@@ -62,7 +63,7 @@ export class Game {
     if (h.hp <= 0) return;
     if (m.t === 'move' && num(m.x) && num(m.z)) this.goto(h, m.x, m.z);
     else if (m.t === 'amove' && num(m.x) && num(m.z)) { h.order = { t: 'amove', x: m.x, z: m.z }; h.path = null; }
-    else if (m.t === 'atk') { const t = this.units.get(m.id); if (t && t.team !== h.team && t.hp > 0 && this.visible(h.team, t)) { h.order = { t: 'atk', id: t.id }; h.path = null; } }
+    else if (m.t === 'atk') { const t = this.units.get(m.id); if (t && t.team !== h.team && t.hp > 0 && this.visible(h.team, t)) { h.order = { t: 'atk', id: t.id, x0: h.x, z0: h.z, max: D(h, t) + CHASE }; h.path = null; } }
     else if (m.t === 'stop') { h.order = { t: 'hold' }; h.path = null; h.wind = null; }
     else if (m.t === 'cast' && num(m.x) && num(m.z)) this.cast(h, m.i, m.x, m.z);
   }
@@ -270,14 +271,17 @@ export class Game {
     if (h.stun > T) return;
     const o = h.order;
     if (o?.t === 'move') { if (this.follow(h, dt)) h.order = null; return; }
-    if (o?.t === 'atk') { const t = this.units.get(o.id); if (!this.canHit(h, t)) { h.order = null; h.path = null; return; } if (!this.visible(h.team, t)) { this.goto(h, t.x, t.z); return; } if (this.inRange(h, t)) { h.path = null; this.attack(h, t); } else if (!h.wind) this.chase(h, t, dt); return; }
-    let t = this.units.get(h.auto); if (!this.canHit(h, t) || !this.inRange(h, t, o?.t === 'amove' ? 2.5 : 0)) { t = this.acquire(h, h.range + (o?.t === 'amove' ? 2 : 0.4)); h.auto = t ? t.id : 0; }
+    if (o?.t === 'atk') { const t = this.units.get(o.id); if (!this.canHit(h, t)) { h.order = null; h.path = null; return; } if (!this.visible(h.team, t)) { this.goto(h, o.lx ?? h.x, o.lz ?? h.z); return; } o.lx = t.x; o.lz = t.z; // zmizel ve tmě: dojdi jen tam, kde byl naposledy vidět
+      if (o.max && !this.inRange(h, t) && Math.hypot(h.x - o.x0, h.z - o.z0) > o.max) { h.order = null; h.path = null; return; } // utekl moc daleko, nehoň ho přes celou mapu
+      if (this.inRange(h, t)) { h.path = null; this.attack(h, t); } else if (!h.wind) this.chase(h, t, dt); return; }
+    let t = this.units.get(h.auto); if (!this.canHit(h, t) || !this.inRange(h, t, o?.t === 'amove' ? 2.5 : 0)) { t = this.acquire(h, h.range + (o?.t === 'amove' ? 2 : 0.4)); h.auto = t ? t.id : 0; h.ax = h.x; h.az = h.z; }
+    if (t && o?.t === 'amove' && !this.inRange(h, t) && Math.hypot(h.x - h.ax, h.z - h.az) > CHASE) { h.skip = t.id; h.skipT = T + 3; h.auto = 0; h.path = null; t = null; }
     if (t) { if (this.inRange(h, t)) { h.path = null; this.attack(h, t); } else if (o?.t === 'amove') this.chase(h, t, dt); return; }
     if (o?.t === 'amove') { if (!h.path || !h.path.length) h.path = M.findPath(h.x, h.z, o.x, o.z); if (this.follow(h, dt)) h.order = null; }
   }
   acquire(u, r) {
     let best = null, bs = 1e9;
-    for (const t of this.units.values()) { if (!this.canHit(u, t) || (t.k === 'm' && t.tgt !== u.id) || (u.k === 'h' && !this.visible(u.team, t))) continue; let d = D(u, t) - t.r; if (d > r) continue; if (u.k === 'h' && t.k === 'h') d -= 4; if (t.k === 's') d += 3; if (u.k === 'c' && t.k === 'h') d += 2.5; if (d < bs) { bs = d; best = t; } }
+    for (const t of this.units.values()) { if (!this.canHit(u, t) || (u.skip === t.id && u.skipT > this.time) || (t.k === 'm' && t.tgt !== u.id) || (u.k === 'h' && !this.visible(u.team, t))) continue; let d = D(u, t) - t.r; if (d > r) continue; if (u.k === 'h' && t.k === 'h') d -= 4; if (t.k === 's') d += 3; if (u.k === 'c' && t.k === 'h') d += 2.5; if (d < bs) { bs = d; best = t; } }
     return best;
   }
   creepStep(u, dt) {

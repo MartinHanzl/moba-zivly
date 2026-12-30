@@ -40,11 +40,13 @@ export const ELEMENTS = {
    dash  – přesun (blink = skok bez zásahu cestou)
    buff  – posílení sebe
    Efekty: dmg, heal, shield, slow [podíl, sekundy], stun, root, push, pull, haste [podíl, sekundy], rush [podíl, sekundy] */
+// Hrdinové jsou jen dvojího druhu: na blízko a na dálku. Všichni stejného druhu mají stejný dosah útoku.
+export const MELEE = 2.4, RANGED = 9, reachName = h => (h.range > MELEE ? 'Na dálku' : 'Na blízko');
 export const HEROES = {
   // ───────── OHEŇ
   rarach: {
-    name: 'Rarach', el: 'fire', role: 'Kouzelník', about: 'Ničivá kouzla na dálku, ale málo vydrží.',
-    hp: [560, 70], mp: [340, 35], dmg: [46, 4], range: 9, speed: 7.2, as: 1.25, shot: 15,
+    name: 'Rarach', el: 'fire', about: 'Ničivá kouzla na dálku, ale málo vydrží.',
+    hp: [560, 70], mp: [340, 35], dmg: [46, 4], range: RANGED, speed: 7.2, as: 1.25, shot: 15,
     passive: { id: 'burn', name: 'Žhavý dech', desc: 'Útoky i kouzla zapálí cíl na 3 s za {v} poškození za sekundu.', v: l => 3 + 1.5 * l },
     ab: [
       { name: 'Ohnivá koule', k: 'bolt', aim: 'line', desc: 'Vybuchne o prvního nepřítele a zraní i ty kolem něj.', cd: [7, 7, 6.5, 6], mp: [70, 75, 80, 85], range: 16, w: 1.1, sp: 22, r: 2.6, dmg: [90, 140, 190, 240] },
@@ -53,8 +55,8 @@ export const HEROES = {
     ],
   },
   svetlonos: {
-    name: 'Světlonoš', el: 'fire', role: 'Střelec', about: 'Útočí z dálky a nejvíc ubližuje běžnými útoky.',
-    hp: [550, 66], mp: [290, 27], dmg: [50, 6], range: 10, speed: 7.2, as: 1.15, shot: 22,
+    name: 'Světlonoš', el: 'fire', about: 'Útočí z dálky a nejvíc ubližuje běžnými útoky.',
+    hp: [550, 66], mp: [290, 27], dmg: [50, 6], range: RANGED, speed: 7.2, as: 1.15, shot: 22,
     passive: { id: 'third', name: 'Trojitý plamen', desc: 'Každý třetí útok způsobí navíc {v} poškození.', v: l => 16 + 5 * l },
     ab: [
       { name: 'Bludné světlo', k: 'bolt', aim: 'line', pierce: 1, desc: 'Proletí všemi v cestě a zpomalí je.', cd: [9, 8.5, 8, 7.5], mp: [65, 70, 75, 80], range: 14, w: 1.2, sp: 20, dmg: [70, 110, 150, 190], slow: [0.3, 1.5] },
@@ -63,8 +65,8 @@ export const HEROES = {
     ],
   },
   ohnivec: {
-    name: 'Ohnivec', el: 'fire', role: 'Bojovník', about: 'Vrhá se do boje zblízka a sílí, když je zraněný.',
-    hp: [720, 95], mp: [280, 26], dmg: [57, 5.5], range: 2.4, speed: 7.7, as: 1.25, shot: 0,
+    name: 'Ohnivec', el: 'fire', about: 'Vrhá se do boje zblízka a sílí, když je zraněný.',
+    hp: [720, 95], mp: [280, 26], dmg: [57, 5.5], range: MELEE, speed: 7.7, as: 1.25, shot: 0,
     passive: { id: 'rage', name: 'Bílý žár', desc: 'Čím méně má zdraví, tím víc zraňuje. Nejvýš o {v} %.', v: l => 20 + 3 * l },
     ab: [
       { name: 'Žhavý výpad', k: 'dash', aim: 'line', desc: 'Prořítí se vpřed a popálí všechny v cestě.', cd: [11, 10, 9, 8], mp: [60, 65, 70, 75], range: 8, w: 1.7, dmg: [70, 110, 150, 190] },
@@ -74,8 +76,8 @@ export const HEROES = {
   },
   // ───────── VODA
   vodnik: {
-    name: 'Vodník', el: 'water', role: 'Léčitel', about: 'Léčí spojence a odplavuje nepřátele.',
-    hp: [620, 78], mp: [360, 38], dmg: [42, 3.5], range: 8.5, speed: 7.1, as: 1.3, shot: 14,
+    name: 'Vodník', el: 'water', about: 'Léčí spojence a odplavuje nepřátele.',
+    hp: [620, 78], mp: [360, 38], dmg: [42, 3.5], range: RANGED, speed: 7.1, as: 1.3, shot: 14,
     passive: { id: 'pond', name: 'Síla tůně', desc: 'Mimo boj se léčí o {v} % zdraví za sekundu. V řece dvakrát tolik a je tam rychlejší.', v: l => +(1 + 0.12 * l).toFixed(1) },
     ab: [
       { name: 'Ledová vlna', k: 'bolt', aim: 'line', pierce: 1, desc: 'Projde všemi v cestě a zpomalí je.', cd: [8, 8, 7.5, 7], mp: [75, 80, 85, 90], range: 13, w: 1.8, sp: 18, dmg: [75, 120, 165, 210], slow: [0.4, 2] },
@@ -84,8 +86,8 @@ export const HEROES = {
     ],
   },
   rusalka: {
-    name: 'Rusalka', el: 'water', role: 'Kouzelnice', about: 'Drží nepřátele na místě, aby je tým dorazil.',
-    hp: [560, 70], mp: [350, 37], dmg: [44, 4], range: 9, speed: 7.2, as: 1.3, shot: 15,
+    name: 'Rusalka', el: 'water', about: 'Drží nepřátele na místě, aby je tým dorazil.',
+    hp: [560, 70], mp: [350, 37], dmg: [44, 4], range: RANGED, speed: 7.2, as: 1.3, shot: 15,
     passive: { id: 'chill', name: 'Studený dotek', desc: 'Běžné útoky zpomalí cíl o {v} % na 1 s.', v: l => 12 + 2 * l },
     ab: [
       { name: 'Vodní bublina', k: 'bolt', aim: 'line', desc: 'Uvězní prvního zasaženého nepřítele.', cd: [12, 11.5, 11, 10], mp: [85, 90, 95, 100], range: 13, w: 1.2, sp: 17, dmg: [70, 110, 150, 190], stun: [1.1, 1.3, 1.5, 1.7] },
@@ -94,8 +96,8 @@ export const HEROES = {
     ],
   },
   mlok: {
-    name: 'Mlok', el: 'water', role: 'Obránce', about: 'Houževnatý tvor, který se skoro nedá dorazit.',
-    hp: [800, 106], mp: [290, 28], dmg: [56, 5], range: 2.4, speed: 7.6, as: 1.35, shot: 0,
+    name: 'Mlok', el: 'water', about: 'Houževnatý tvor, který se skoro nedá dorazit.',
+    hp: [800, 106], mp: [290, 28], dmg: [56, 5], range: MELEE, speed: 7.6, as: 1.35, shot: 0,
     passive: { id: 'regrow', name: 'Dorůstání', desc: 'Každou sekundu si doplní {v} % chybějícího zdraví, i v boji.', v: l => +(0.8 + 0.12 * l).toFixed(1) },
     ab: [
       { name: 'Švih ocasem', k: 'nova', aim: 'self', desc: 'Zraní a odhodí všechny kolem.', cd: [9, 8.5, 8, 7], mp: [65, 70, 75, 80], r: 4.2, dmg: [75, 120, 165, 210], push: 3 },
@@ -105,8 +107,8 @@ export const HEROES = {
   },
   // ───────── ZEMĚ
   krakonos: {
-    name: 'Krakonoš', el: 'earth', role: 'Obránce', about: 'Pán hor. Hodně vydrží a omračuje celé skupiny.',
-    hp: [800, 108], mp: [290, 28], dmg: [57, 5.2], range: 2.4, speed: 7.6, as: 1.35, shot: 0,
+    name: 'Krakonoš', el: 'earth', about: 'Pán hor. Hodně vydrží a omračuje celé skupiny.',
+    hp: [800, 108], mp: [290, 28], dmg: [57, 5.2], range: MELEE, speed: 7.6, as: 1.35, shot: 0,
     passive: { id: 'granite', name: 'Žulová hruď', desc: 'Snižuje veškeré přijaté poškození o {v} %.', v: l => 8 + 1.2 * l },
     ab: [
       { name: 'Skalní trhlina', k: 'crack', aim: 'line', desc: 'Zem se rozestoupí a omráčí nepřátele v přímce.', cd: [11, 10.5, 10, 9], mp: [80, 85, 90, 95], range: 10, w: 1.5, dmg: [80, 130, 180, 230], stun: [1, 1.2, 1.4, 1.6] },
@@ -115,8 +117,8 @@ export const HEROES = {
     ],
   },
   hejkal: {
-    name: 'Hejkal', el: 'earth', role: 'Lovec', about: 'Vládce lesa. Přepadává z houští a svazuje kořeny.',
-    hp: [640, 82], mp: [310, 31], dmg: [50, 5], range: 6.5, speed: 7.3, as: 1.25, shot: 17,
+    name: 'Hejkal', el: 'earth', about: 'Vládce lesa. Přepadává z houští a svazuje kořeny.',
+    hp: [640, 82], mp: [310, 31], dmg: [50, 5], range: RANGED, speed: 7.3, as: 1.25, shot: 17,
     passive: { id: 'forest', name: 'Lesní muž', desc: 'Mimo linky je o {v} % rychlejší.', v: l => 12 + 2 * l },
     ab: [
       { name: 'Kořeny', k: 'bolt', aim: 'line', desc: 'Prvního nepřítele přikovají k zemi. Kouzlit ale může dál.', cd: [11, 10.5, 10, 9], mp: [75, 80, 85, 90], range: 13, w: 1.2, sp: 19, dmg: [80, 125, 170, 215], root: [1.4, 1.6, 1.8, 2] },
@@ -125,8 +127,8 @@ export const HEROES = {
     ],
   },
   permonik: {
-    name: 'Permoník', el: 'earth', role: 'Bořitel', about: 'Horník s výbušninami. Nejrychleji bourá věže.',
-    hp: [600, 76], mp: [320, 32], dmg: [48, 4.5], range: 7.5, speed: 7.1, as: 1.25, shot: 15,
+    name: 'Permoník', el: 'earth', about: 'Horník s výbušninami. Nejrychleji bourá věže.',
+    hp: [600, 76], mp: [320, 32], dmg: [48, 4.5], range: RANGED, speed: 7.1, as: 1.25, shot: 15,
     passive: { id: 'miner', name: 'Kopáč', desc: 'Věžím způsobuje o {v} % větší poškození.', v: l => 25 + 3 * l },
     ab: [
       { name: 'Nálož', k: 'zone', aim: 'area', desc: 'Hodí nálož, která po chvilce vybuchne.', cd: [7, 7, 6.5, 6], mp: [70, 75, 80, 85], range: 13, r: 3.4, delay: 0.65, dmg: [95, 150, 205, 260] },
@@ -136,8 +138,8 @@ export const HEROES = {
   },
   // ───────── VZDUCH
   meluzina: {
-    name: 'Meluzína', el: 'air', role: 'Lovkyně', about: 'Rychlá jako vítr a umí se dostat pryč.',
-    hp: [560, 70], mp: [300, 29], dmg: [49, 5], range: 7, speed: 7.7, as: 1.05, shot: 20,
+    name: 'Meluzína', el: 'air', about: 'Rychlá jako vítr a umí se dostat pryč.',
+    hp: [560, 70], mp: [300, 29], dmg: [49, 5], range: RANGED, speed: 7.7, as: 1.05, shot: 20,
     passive: { id: 'evade', name: 'Neuchopitelná', desc: 'S pravděpodobností {v} % se vyhne běžnému útoku.', v: l => Math.round(8 + 1.2 * l) },
     ab: [
       { name: 'Větrná čepel', k: 'bolt', aim: 'line', pierce: 1, desc: 'Rychlý řez, který projde všemi v cestě.', cd: [6, 6, 5.5, 5], mp: [60, 65, 70, 75], range: 14, w: 1.2, sp: 28, dmg: [80, 125, 170, 215] },
@@ -146,8 +148,8 @@ export const HEROES = {
     ],
   },
   polednice: {
-    name: 'Polednice', el: 'air', role: 'Zabijačka', about: 'Zjeví se, udeří srpem a dorazí oslabené.',
-    hp: [690, 92], mp: [290, 28], dmg: [60, 6.5], range: 2.4, speed: 8, as: 1.15, shot: 0,
+    name: 'Polednice', el: 'air', about: 'Zjeví se, udeří srpem a dorazí oslabené.',
+    hp: [690, 92], mp: [290, 28], dmg: [60, 6.5], range: MELEE, speed: 8, as: 1.15, shot: 0,
     passive: { id: 'leech', name: 'Žízeň', desc: 'Běžné útoky ji léčí o {v} % způsobeného poškození.', v: l => 12 + 1.3 * l },
     ab: [
       { name: 'Srp', k: 'nova', aim: 'self', desc: 'Sekne kolem sebe.', cd: [7, 6.5, 6, 5], mp: [55, 60, 65, 70], r: 3.8, dmg: [80, 125, 170, 215] },
@@ -156,8 +158,8 @@ export const HEROES = {
     ],
   },
   bilapani: {
-    name: 'Bílá paní', el: 'air', role: 'Ochránkyně', about: 'Chrání spojence a odhání nepřátele.',
-    hp: [600, 76], mp: [360, 38], dmg: [44, 4], range: 9, speed: 7.2, as: 1.3, shot: 15,
+    name: 'Bílá paní', el: 'air', about: 'Chrání spojence a odhání nepřátele.',
+    hp: [600, 76], mp: [360, 38], dmg: [44, 4], range: RANGED, speed: 7.2, as: 1.3, shot: 15,
     passive: { id: 'aura', name: 'Tichá přítomnost', desc: 'Sobě a blízkým spojencům doplňuje {v} many za sekundu.', v: l => +(1.5 + 0.3 * l).toFixed(1) },
     ab: [
       { name: 'Mrazivý závan', k: 'bolt', aim: 'line', pierce: 1, desc: 'Odstrčí a zpomalí všechny v cestě.', cd: [10, 9.5, 9, 8], mp: [75, 80, 85, 90], range: 12, w: 2, sp: 20, dmg: [70, 110, 150, 190], push: 3.5, slow: [0.25, 1.5] },

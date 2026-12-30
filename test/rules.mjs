@@ -19,6 +19,11 @@ const mk = bot => new Game([0, 1].flatMap(t => HERO_IDS.slice(t * 5, t * 5 + 5).
 ok(PHASE_TIME === 180 && !isNight(179) && isNight(180) && isNight(359) && !isNight(360), 'den a noc se střídají po 3 minutách');
 ok(nightAt(0) === 0 && nightAt(180) === 0 && nightAt(200) === 1 && nightAt(360) === 1 && nightAt(380) === 0, 'světlo přechází plynule');
 { const g = mk(false), h = g.heroes[0]; g.gain(h, 1e6); ok(h.lvl === 10 && h.points === 10, 'nejvyšší level je 10'); for (let k = 0; k < 20; k++) for (const i of [2, 0, 1]) g.cmd(h, { t: 'lvl', i }); ok(h.points === 0 && h.ranks.join() === '4,4,2', '10 bodů přesně vystačí na všechny schopnosti'); ok(!canRank(4, [2, 2, 0], 2) && canRank(5, [2, 2, 0], 2), 'primární schopnost od levelu 5'); }
+{ // dva druhy hrdinů a konec pronásledování
+  ok(HERO_IDS.every(h => HEROES[h].range === (HEROES[h].shot ? 9 : 2.4)), 'hrdinové útočí jen na blízko, nebo na dálku');
+  for (const night of [false, true]) { const g = mk(false), a = g.heroes[0], b = g.heroes[5]; g.wave = g.bossAt = g.eventAt = 1e9; g.time = night ? 185 : 5; for (const h of g.heroes) { h.x = 20; h.z = 100; } a.x = 62; a.z = 66; b.x = 70; b.z = 60; b.d = { ...b.d, speed: 9 }; a.hp = a.mhp = b.hp = b.mhp = 1e6;
+    g.cmd(a, { t: 'atk', id: b.id }); g.goto(b, 105, 110); for (let i = 0; i < 280; i++) g.step(0.05); ok(!a.order && Math.hypot(a.x - 62, a.z - 66) < 20, `utíkajícího nepřítele hrdina nehoní přes celou mapu (${night ? 'noc' : 'den'})`); }
+}
 { // respawn
   let n = 0, side = 0, foe = 0, fight = 0, blk = 0; const xs = new Set();
   for (let q = 0; q < 8 && n < 40; q++) for (const g = mk(true); n < 400 && g.time < 1500 && !g.over;) { const dead = g.heroes.filter(h => h.hp <= 0); g.step(1 / 30); for (const h of dead) if (h.hp > 0) { n++; xs.add(`${h.x | 0},${h.z | 0}`); if (M.sideOf(h.x, h.z) !== h.team) side++; if (M.blocked(h.x, h.z)) blk++; if (g.heroes.some(e => e.team !== h.team && e.hp > 0 && Math.hypot(e.x - h.x, e.z - h.z) < 22)) foe++; if (g.fights.some(f => Math.hypot(f.x - h.x, f.z - h.z) < 18)) fight++; } g.ev.length = 0; }
